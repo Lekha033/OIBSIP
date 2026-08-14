@@ -1,0 +1,113 @@
+"""
+OIBSIP - Task 3: Basic Weather App
+Author : <Your Name>
+Internship : Oasis Infobyte (OIBSIP)
+
+Uses the OpenWeatherMap API (https://openweathermap.org/api) to fetch
+real-time weather data for a city entered by the user.
+
+SETUP (required before running for real data):
+    1. Create a free account at https://openweathermap.org/
+    2. Copy your API key
+    3. Either:
+         a) set it as an environment variable:
+                Windows (PowerShell): setx OWM_API_KEY "your_key_here"
+                macOS/Linux:          export OWM_API_KEY="your_key_here"
+         b) or paste it directly into API_KEY below (not recommended
+            for shared/public code)
+    4. pip install requests   (see requirements.txt)
+
+Run in VS Code:
+    1. Open this folder in VS Code
+    2. Right-click weather_app.py -> "Run Python File in Terminal"
+    3. Enter a city name when prompted
+    4. Weather details AND the API call time are printed at the end
+
+Note: If no internet connection / no valid API key is available, the
+script automatically falls back to a labeled DEMO dataset so you can
+still see the program run end-to-end and inspect the output format.
+"""
+
+import os
+import time
+
+try:
+    import requests
+except ImportError:
+    requests = None  # handled gracefully below
+
+API_KEY = os.environ.get("OWM_API_KEY", "")   # <- or paste your key as a string here
+BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
+
+
+def fetch_weather_live(city: str, api_key: str) -> dict:
+    """Call the OpenWeatherMap API and return the parsed JSON response."""
+    params = {"q": city, "appid": api_key, "units": "metric"}
+    response = requests.get(BASE_URL, params=params, timeout=10)
+    response.raise_for_status()
+    return response.json()
+
+
+def fetch_weather_demo(city: str) -> dict:
+    """Offline fallback so the app is still runnable with no API key / no internet."""
+    return {
+        "name": city.title(),
+        "sys": {"country": "--"},
+        "main": {"temp": 27.0, "feels_like": 29.5, "humidity": 58},
+        "weather": [{"description": "clear sky (DEMO DATA)"}],
+        "wind": {"speed": 3.4},
+    }
+
+
+def display_weather(data: dict, is_demo: bool):
+    city = data["name"]
+    country = data["sys"]["country"]
+    temp = data["main"]["temp"]
+    feels_like = data["main"]["feels_like"]
+    humidity = data["main"]["humidity"]
+    description = data["weather"][0]["description"].title()
+    wind = data["wind"]["speed"]
+
+    print("-" * 45)
+    if is_demo:
+        print("⚠  Showing DEMO data (no internet / API key found)")
+    print(f"Location     : {city}, {country}")
+    print(f"Condition    : {description}")
+    print(f"Temperature  : {temp} °C  (feels like {feels_like} °C)")
+    print(f"Humidity     : {humidity}%")
+    print(f"Wind Speed   : {wind} m/s")
+    print("-" * 45)
+
+
+def main():
+    print("=" * 45)
+    print("              BASIC WEATHER APP")
+    print("=" * 45)
+
+    city = input("Enter city name: ").strip()
+    if not city:
+        print("City name cannot be empty.")
+        return
+
+    start_time = time.perf_counter()  # start the runtime clock
+    is_demo = False
+
+    try:
+        if requests is None or not API_KEY:
+            raise RuntimeError("requests not installed or API key missing")
+        data = fetch_weather_live(city, API_KEY)
+    except Exception:
+        # Any network / key / library issue -> fall back to demo data
+        data = fetch_weather_demo(city)
+        is_demo = True
+
+    end_time = time.perf_counter()   # stop the runtime clock
+    elapsed_ms = (end_time - start_time) * 1000
+
+    display_weather(data, is_demo)
+    print(f"⏱  API/lookup time: {elapsed_ms:.3f} ms")
+    print("=" * 45)
+
+
+if __name__ == "__main__":
+    main()
