@@ -1,0 +1,75 @@
+"""
+OIBSIP - Task 1: BMI (Body Mass Index) Calculator
+Author : <Your Name>
+Internship : Oasis Infobyte (OIBSIP)
+
+Run in VS Code:
+    1. Open this folder in VS Code
+    2. Right-click bmi_calculator.py -> "Run Python File in Terminal"
+       (or press the ▶ Run button top-right)
+    3. Enter weight (kg) and height (m) when prompted
+    4. The result AND the time taken to compute it are printed at the end
+"""
+
+import time
+
+
+def calculate_bmi(weight_kg: float, height_m: float) -> float:
+    """Return BMI rounded to 2 decimal places."""
+    if height_m <= 0:
+        raise ValueError("Height must be greater than 0.")
+    bmi = weight_kg / (height_m ** 2)
+    return round(bmi, 2)
+
+
+def classify_bmi(bmi: float) -> str:
+    """Classify BMI into standard WHO health categories."""
+    if bmi < 18.5:
+        return "Underweight"
+    elif 18.5 <= bmi < 25:
+        return "Normal weight"
+    elif 25 <= bmi < 30:
+        return "Overweight"
+    else:
+        return "Obese"
+
+
+def get_valid_float(prompt: str) -> float:
+    """Keep asking until the user enters a valid positive number."""
+    while True:
+        try:
+            value = float(input(prompt))
+            if value <= 0:
+                print("  ✗ Please enter a positive number.")
+                continue
+            return value
+        except ValueError:
+            print("  ✗ Invalid input. Please enter a numeric value.")
+
+
+def main():
+    print("=" * 45)
+    print("        BMI (BODY MASS INDEX) CALCULATOR")
+    print("=" * 45)
+
+    start_time = time.perf_counter()  # start the runtime clock
+
+    weight = get_valid_float("Enter your weight in kilograms (kg): ")
+    height = get_valid_float("Enter your height in meters   (m): ")
+
+    bmi = calculate_bmi(weight, height)
+    category = classify_bmi(bmi)
+
+    end_time = time.perf_counter()   # stop the runtime clock
+    elapsed_ms = (end_time - start_time) * 1000
+
+    print("-" * 45)
+    print(f"Your BMI        : {bmi}")
+    print(f"Health Category : {category}")
+    print("-" * 45)
+    print(f"⏱  Computation + input time: {elapsed_ms:.3f} ms")
+    print("=" * 45)
+
+
+if __name__ == "__main__":
+    main()
