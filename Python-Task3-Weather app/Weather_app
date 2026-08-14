@@ -1,32 +1,4 @@
-"""
-OIBSIP - Task 3: Basic Weather App
-Author : <Your Name>
-Internship : Oasis Infobyte (OIBSIP)
 
-Uses the OpenWeatherMap API (https://openweathermap.org/api) to fetch
-real-time weather data for a city entered by the user.
-
-SETUP (required before running for real data):
-    1. Create a free account at https://openweathermap.org/
-    2. Copy your API key
-    3. Either:
-         a) set it as an environment variable:
-                Windows (PowerShell): setx OWM_API_KEY "your_key_here"
-                macOS/Linux:          export OWM_API_KEY="your_key_here"
-         b) or paste it directly into API_KEY below (not recommended
-            for shared/public code)
-    4. pip install requests   (see requirements.txt)
-
-Run in VS Code:
-    1. Open this folder in VS Code
-    2. Right-click weather_app.py -> "Run Python File in Terminal"
-    3. Enter a city name when prompted
-    4. Weather details AND the API call time are printed at the end
-
-Note: If no internet connection / no valid API key is available, the
-script automatically falls back to a labeled DEMO dataset so you can
-still see the program run end-to-end and inspect the output format.
-"""
 
 import os
 import time
